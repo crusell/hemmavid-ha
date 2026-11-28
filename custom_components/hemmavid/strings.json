@@ -1,0 +1,74 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Pair with Hemmavid",
+        "description": "In the Hemmavid app, go to Settings › Home Assistant › Connect integration and enter the 8-character code (valid 10 minutes).",
+        "data": {
+          "code": "Pairing code",
+          "api_url": "Hemmavid API"
+        },
+        "data_description": {
+          "api_url": "Leave as is unless you run your own Hemmavid server."
+        }
+      }
+    },
+    "error": {
+      "invalid_code": "Unknown code. Check it, or create a new one in the app.",
+      "code_expired": "The code has expired or was already used. Create a new one in the app.",
+      "rate_limited": "Too many attempts. Try again in an hour.",
+      "cannot_connect": "Could not reach Hemmavid."
+    },
+    "abort": {
+      "already_configured": "Paired again: this Hemmavid family now uses the new token."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "What may leave the house",
+        "description": "Nothing is sent to Hemmavid unless you select it here. Only a few attributes per entity are sent (for example a person's coordinates and battery). A person can only be selected if that family member has allowed location sharing with Home Assistant in Hemmavid.",
+        "data": {
+          "entities_person": "People",
+          "entities_device_tracker": "Device trackers",
+          "entities_sensor": "Sensors",
+          "entities_binary_sensor": "Binary sensors",
+          "entities_climate": "Climate",
+          "entities_lock": "Locks",
+          "entities_alarm_control_panel": "Alarm panels",
+          "entities_vacuum": "Vacuums",
+          "entities_media_player": "Media players",
+          "entities_assist_satellite": "Assist satellites",
+          "entities_tts": "Text-to-speech"
+        }
+      },
+      "commands": {
+        "title": "Commands from Hemmavid",
+        "description": "Hemmavid can only call the services you enable here, and only on the entities you selected (scripts: the ones below). Every command is written to the logbook with the family member's name.",
+        "data": {
+          "commands": "Allowed commands",
+          "scripts": "Scripts Hemmavid may run",
+          "allow_disarm": "Allow disarming the alarm"
+        },
+        "data_description": {
+          "allow_disarm": "Off by default. In Hemmavid only admins can disarm, after Face ID / Touch ID."
+        }
+      }
+    },
+    "error": {
+      "not_consented": "Not allowed by the family member in Hemmavid: {names}"
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "any_window_open": {
+        "name": "Any window open"
+      }
+    },
+    "sensor": {
+      "house_summary": {
+        "name": "House summary"
+      }
+    }
+  }
+}

@@ -1,0 +1,74 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Parkoppla med Hemmavid",
+        "description": "Gå till Inställningar › Home Assistant › Anslut integration i Hemmavid-appen och ange koden med 8 tecken (giltig i 10 minuter).",
+        "data": {
+          "code": "Parkopplingskod",
+          "api_url": "Hemmavid-API"
+        },
+        "data_description": {
+          "api_url": "Ändra inte om du inte kör en egen Hemmavid-server."
+        }
+      }
+    },
+    "error": {
+      "invalid_code": "Okänd kod. Kontrollera den, eller skapa en ny i appen.",
+      "code_expired": "Koden har gått ut eller använts. Skapa en ny i appen.",
+      "rate_limited": "För många försök. Försök igen om en timme.",
+      "cannot_connect": "Kunde inte nå Hemmavid."
+    },
+    "abort": {
+      "already_configured": "Parkopplad igen: familjen i Hemmavid använder nu den nya nyckeln."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Vad får lämna huset",
+        "description": "Inget skickas till Hemmavid om du inte väljer det här. Bara några få attribut per entitet skickas (till exempel en persons koordinater och batteri). En person kan bara väljas om familjemedlemmen har tillåtit platsdelning med Home Assistant i Hemmavid.",
+        "data": {
+          "entities_person": "Personer",
+          "entities_device_tracker": "Enhetsspårare",
+          "entities_sensor": "Sensorer",
+          "entities_binary_sensor": "Binära sensorer",
+          "entities_climate": "Klimat",
+          "entities_lock": "Lås",
+          "entities_alarm_control_panel": "Larmpaneler",
+          "entities_vacuum": "Dammsugare",
+          "entities_media_player": "Mediaspelare",
+          "entities_assist_satellite": "Assist-satelliter",
+          "entities_tts": "Text till tal"
+        }
+      },
+      "commands": {
+        "title": "Kommandon från Hemmavid",
+        "description": "Hemmavid kan bara anropa de tjänster du aktiverar här, och bara på de entiteter du valt (skript: de nedan). Varje kommando skrivs i loggboken med familjemedlemmens namn.",
+        "data": {
+          "commands": "Tillåtna kommandon",
+          "scripts": "Skript Hemmavid får köra",
+          "allow_disarm": "Tillåt att larmet slås av"
+        },
+        "data_description": {
+          "allow_disarm": "Av som standard. I Hemmavid kan bara administratörer slå av larmet, efter Face ID / Touch ID."
+        }
+      }
+    },
+    "error": {
+      "not_consented": "Familjemedlemmen har inte tillåtit det i Hemmavid: {names}"
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "any_window_open": {
+        "name": "Något fönster öppet"
+      }
+    },
+    "sensor": {
+      "house_summary": {
+        "name": "Hussammanfattning"
+      }
+    }
+  }
+}
