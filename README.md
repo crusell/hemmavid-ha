@@ -69,6 +69,10 @@ Step 2 of the options: the commands Hemmavid may send. The menu is fixed:
 | `script.turn_on` | one of the scripts you list, e.g. `script.goodnight` |
 | `vacuum.start` | a selected `vacuum.*` |
 
+The two speaker commands are what Hemmavid's intercom broadcast uses ("Dinner!" or a typed message): select
+the voice satellites and media players that may speak, and for media players also a `tts.*` engine. A
+broadcast is refused on anything you didn't select, and `tts.speak` always needs a selected media player.
+
 Anything else is refused in the house, whatever the app sends. Every command, run or refused, is written
 to the logbook with the family member's name (e.g. "Alex: lock.lock (done)"), and Hemmavid keeps its own
 audit log. In the app only adults and admins send commands, and only admins can disarm, after Face ID /

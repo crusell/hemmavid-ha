@@ -8,6 +8,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
 
 from .const import (
+    BROADCAST_SERVICES,
     COMMAND_MENU,
     DISARM,
     DOMAIN,
@@ -47,8 +48,15 @@ def validate(options: dict[str, Any], msg: dict[str, Any]) -> tuple[str, str, di
         raise CommandRejected("entity_not_allowed")
     if not isinstance(data, dict) or any(key not in data_keys for key in data):
         raise CommandRejected("data_not_allowed")
+    if service in BROADCAST_SERVICES and not (isinstance(data.get("message"), str) and data["message"].strip()):
+        raise CommandRejected("data_not_allowed")
     player = data.get("media_player_entity_id")
-    if player is not None and player not in options.get(OPT_ENTITIES, []):
+    # tts.speak broadcasts (Hemmavid intercom): only on a selected media player, never HA's default output.
+    if service == "tts.speak" and player is None:
+        raise CommandRejected("entity_not_allowed")
+    if player is not None and (
+        not isinstance(player, str) or not player.startswith("media_player.") or player not in options.get(OPT_ENTITIES, [])
+    ):
         raise CommandRejected("entity_not_allowed")
     domain, name = service.split(".", 1)
     return domain, name, {**data, "entity_id": entity_id}
