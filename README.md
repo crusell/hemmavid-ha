@@ -85,7 +85,7 @@ The integration adds two local entities you may select like any other:
 ## Connection
 
 The integration reconnects with exponential backoff (1 s doubling to 5 min, with jitter) and sends a
-heartbeat every 30 s. On connect it sends a snapshot of the selected entities, then each state change. If
+heartbeat every 30 s. On connect it sends a snapshot of the selected entities (in chunks of 100), then each state change. If
 Hemmavid revokes the token, it stops reconnecting until you pair again.
 
 ## Development

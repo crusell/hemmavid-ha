@@ -28,6 +28,7 @@ from .const import (
     HEARTBEAT_S,
     OPT_COMMANDS,
     OPT_ENTITIES,
+    SNAPSHOT_CHUNK,
     VERSION,
 )
 from .filters import serialize_state
@@ -127,14 +128,11 @@ class HemmavidBridge:
                     "commands": list(self.options.get(OPT_COMMANDS, [])),
                 }
             )
-            states = [s for e in self.selected if (s := self.hass.states.get(e)) is not None]
-            await self._send(
-                {
-                    "type": "snapshot",
-                    "id": uuid.uuid4().hex,
-                    "states": [serialize_state(s) for s in states],
-                }
-            )
+            states = [serialize_state(s) for e in self.selected if (s := self.hass.states.get(e)) is not None]
+            for i in range(0, max(len(states), 1), SNAPSHOT_CHUNK):
+                await self._send(
+                    {"type": "snapshot", "id": uuid.uuid4().hex, "states": states[i : i + SNAPSHOT_CHUNK]}
+                )
             if self.selected:
                 unsub = async_track_state_change_event(
                     self.hass, self.selected, self._on_state_change
