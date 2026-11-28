@@ -1,0 +1,12 @@
+{
+  "domain": "hemmavid",
+  "name": "Hemmavid",
+  "codeowners": ["@crusell"],
+  "config_flow": true,
+  "documentation": "https://github.com/crusell/hemmavid-ha",
+  "integration_type": "service",
+  "iot_class": "cloud_push",
+  "issue_tracker": "https://github.com/crusell/hemmavid-ha/issues",
+  "requirements": [],
+  "version": "0.1.0"
+}

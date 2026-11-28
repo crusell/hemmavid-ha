@@ -1,0 +1,2 @@
+# Test dependencies (pinned). pytest-homeassistant-custom-component pins Home Assistant itself.
+pytest-homeassistant-custom-component==0.13.316
