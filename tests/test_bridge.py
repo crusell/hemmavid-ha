@@ -12,7 +12,7 @@ from pytest_homeassistant_custom_component.common import async_capture_events, a
 from homeassistant.core import HomeAssistant
 
 from custom_components.hemmavid.bridge import backoff_delay
-from custom_components.hemmavid.const import CLOSE_REPLACED, CLOSE_REVOKED, CONF_TOKEN
+from custom_components.hemmavid.const import CLOSE_REPLACED, CLOSE_REVOKED, CONF_TOKEN, SNAPSHOT_CHUNK
 
 from .conftest import WS_URL, FakeWS, make_entry
 
@@ -191,3 +191,17 @@ async def test_consent_round_trip(hass: HomeAssistant, fake_session) -> None:
     ws.push({"type": "consent_result", "id": req["id"], "results": {"person.alex": {"status": "allowed"}}})
     assert await task == {"person.alex": {"status": "allowed"}}
     await hass.config_entries.async_unload(entry.entry_id)
+
+
+async def test_large_snapshot_goes_in_chunks(hass: HomeAssistant, fake_session) -> None:
+    ids = [f"sensor.s_{i}" for i in range(SNAPSHOT_CHUNK + 5)]
+    for i, e in enumerate(ids):
+        hass.states.async_set(e, str(i))
+    ws = FakeWS()
+    await _setup(hass, fake_session, {"entities": ids, "commands": []}, ws)
+    await ws.wait_for("snapshot")
+    await _until(lambda: len(ws.of_type("snapshot")) == 2)
+    chunks = ws.of_type("snapshot")
+    assert [len(c["states"]) for c in chunks] == [SNAPSHOT_CHUNK, 5]
+    assert len({c["id"] for c in chunks}) == 2
+    assert sorted(s["entity_id"] for c in chunks for s in c["states"]) == sorted(ids)

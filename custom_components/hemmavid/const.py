@@ -30,6 +30,9 @@ HEARTBEAT_S = 30
 BACKOFF_MIN_S = 1
 BACKOFF_MAX_S = 300
 
+# Most states per snapshot message (the server's limit); larger snapshots go in chunks.
+SNAPSHOT_CHUNK = 100
+
 # Close codes from the Hemmavid bridge.
 CLOSE_REPLACED = 4000
 CLOSE_REVOKED = 4003
