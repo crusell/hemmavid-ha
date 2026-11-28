@@ -59,22 +59,6 @@
       "not_consented": "Not allowed by the family member in Hemmavid: {names}"
     }
   },
-  "selector": {
-    "commands": {
-      "options": {
-        "lock.lock": "Lock",
-        "lock.unlock": "Unlock",
-        "alarm_control_panel.arm_home": "Arm alarm (home)",
-        "alarm_control_panel.arm_away": "Arm alarm (away)",
-        "alarm_control_panel.disarm": "Disarm alarm",
-        "climate.set_temperature": "Set temperature",
-        "assist_satellite.announce": "Announce on a voice satellite",
-        "tts.speak": "Speak (text-to-speech)",
-        "script.turn_on": "Run a chosen script",
-        "vacuum.start": "Start the vacuum"
-      }
-    }
-  },
   "entity": {
     "binary_sensor": {
       "any_window_open": {

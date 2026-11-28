@@ -23,6 +23,7 @@ from homeassistant.helpers.selector import (
 
 from .api import PairingError, async_pair
 from .const import (
+    COMMAND_LABELS,
     COMMAND_MENU,
     CONF_API_URL,
     CONF_CODE,
@@ -159,6 +160,7 @@ class HemmavidOptionsFlow(OptionsFlow):
 
     async def async_step_commands(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         current = {**DEFAULT_OPTIONS, **self.config_entry.options}
+        sv = int((self.hass.config.language or "").startswith("sv"))
         if user_input is not None:
             return self.async_create_entry(
                 data={
@@ -174,10 +176,12 @@ class HemmavidOptionsFlow(OptionsFlow):
                 {
                     vol.Optional(OPT_COMMANDS, default=current[OPT_COMMANDS]): SelectSelector(
                         SelectSelectorConfig(
-                            options=list(COMMAND_MENU),
+                            options=[
+                                SelectOptionDict(value=service, label=COMMAND_LABELS[service][sv])
+                                for service in COMMAND_MENU
+                            ],
                             multiple=True,
                             mode=SelectSelectorMode.LIST,
-                            translation_key=OPT_COMMANDS,
                         )
                     ),
                     vol.Optional(OPT_SCRIPTS, default=current[OPT_SCRIPTS]): EntitySelector(

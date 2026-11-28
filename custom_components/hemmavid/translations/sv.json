@@ -59,22 +59,6 @@
       "not_consented": "Familjemedlemmen har inte tillåtit det i Hemmavid: {names}"
     }
   },
-  "selector": {
-    "commands": {
-      "options": {
-        "lock.lock": "Lås",
-        "lock.unlock": "Lås upp",
-        "alarm_control_panel.arm_home": "Larma (hemma)",
-        "alarm_control_panel.arm_away": "Larma (borta)",
-        "alarm_control_panel.disarm": "Slå av larmet",
-        "climate.set_temperature": "Ställ in temperatur",
-        "assist_satellite.announce": "Utrop via röstsatellit",
-        "tts.speak": "Tal (text till tal)",
-        "script.turn_on": "Kör ett valt skript",
-        "vacuum.start": "Starta dammsugaren"
-      }
-    }
-  },
   "entity": {
     "binary_sensor": {
       "any_window_open": {

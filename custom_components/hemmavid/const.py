@@ -84,3 +84,17 @@ COMMAND_MENU: dict[str, tuple[str, tuple[str, ...]]] = {
     "vacuum.start": ("vacuum", ()),
 }
 DISARM = "alarm_control_panel.disarm"
+
+# Labels of the command menu in the options flow (option values are service names, so not translation keys).
+COMMAND_LABELS: dict[str, tuple[str, str]] = {
+    "lock.lock": ("Lock", "Lås"),
+    "lock.unlock": ("Unlock", "Lås upp"),
+    "alarm_control_panel.arm_home": ("Arm alarm (home)", "Larma (hemma)"),
+    "alarm_control_panel.arm_away": ("Arm alarm (away)", "Larma (borta)"),
+    "alarm_control_panel.disarm": ("Disarm alarm", "Slå av larmet"),
+    "climate.set_temperature": ("Set temperature", "Ställ in temperatur"),
+    "assist_satellite.announce": ("Announce on a voice satellite", "Utrop via röstsatellit"),
+    "tts.speak": ("Speak (text-to-speech)", "Tal (text till tal)"),
+    "script.turn_on": ("Run a chosen script", "Kör ett valt skript"),
+    "vacuum.start": ("Start the vacuum", "Starta dammsugaren"),
+}
