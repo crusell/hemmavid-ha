@@ -5,6 +5,7 @@ from __future__ import annotations
 import pytest
 
 from custom_components.hemmavid.commands import CommandRejected, validate
+from custom_components.hemmavid.const import BROADCAST_SERVICES, COMMAND_MENU
 
 OPTIONS = {
     "entities": ["climate.living_room", "tts.cloud", "media_player.kitchen", "alarm_control_panel.home"],
@@ -53,3 +54,64 @@ def test_disarm_defaults_off() -> None:
     opts = {k: v for k, v in OPTIONS.items() if k != "allow_disarm"}
     with pytest.raises(CommandRejected, match="disarm_not_allowed"):
         validate(opts, cmd("alarm_control_panel.disarm", "alarm_control_panel.home"))
+
+
+BROADCAST_OPTIONS = {
+    "entities": ["assist_satellite.kitchen", "media_player.living_room", "tts.cloud"],
+    "commands": ["assist_satellite.announce", "tts.speak"],
+    "scripts": [],
+}
+
+
+def test_broadcast_services_in_menu() -> None:
+    # Hemmavid's intercom broadcast (P2-10) sends exactly these, with these data keys.
+    assert COMMAND_MENU["assist_satellite.announce"] == ("assist_satellite", ("message",))
+    assert COMMAND_MENU["tts.speak"] == ("tts", ("message", "media_player_entity_id"))
+    assert set(BROADCAST_SERVICES) <= set(COMMAND_MENU)
+
+
+def test_broadcast_on_selected_speakers() -> None:
+    assert validate(BROADCAST_OPTIONS, cmd("assist_satellite.announce", "assist_satellite.kitchen", message="Middagen är klar!")) == (
+        "assist_satellite",
+        "announce",
+        {"message": "Middagen är klar!", "entity_id": "assist_satellite.kitchen"},
+    )
+    assert validate(
+        BROADCAST_OPTIONS,
+        cmd("tts.speak", "tts.cloud", message="Dinner is ready!", media_player_entity_id="media_player.living_room"),
+    ) == (
+        "tts",
+        "speak",
+        {"message": "Dinner is ready!", "media_player_entity_id": "media_player.living_room", "entity_id": "tts.cloud"},
+    )
+
+
+@pytest.mark.parametrize(
+    ("command", "code"),
+    [
+        # Speakers the family didn't select.
+        (cmd("assist_satellite.announce", "assist_satellite.bedroom", message="Hej"), "entity_not_allowed"),
+        (cmd("tts.speak", "tts.cloud", message="Hej", media_player_entity_id="media_player.bedroom"), "entity_not_allowed"),
+        (cmd("tts.speak", "tts.google", message="Hej", media_player_entity_id="media_player.living_room"), "entity_not_allowed"),
+        # A media player is required, and must be one: no default output, no other domain.
+        (cmd("tts.speak", "tts.cloud", message="Hej"), "entity_not_allowed"),
+        (cmd("tts.speak", "tts.cloud", message="Hej", media_player_entity_id="assist_satellite.kitchen"), "entity_not_allowed"),
+        (cmd("tts.speak", "tts.cloud", message="Hej", media_player_entity_id=["media_player.living_room"]), "entity_not_allowed"),
+        # A message is required; only the menu's data keys.
+        (cmd("assist_satellite.announce", "assist_satellite.kitchen"), "data_not_allowed"),
+        (cmd("assist_satellite.announce", "assist_satellite.kitchen", message="  "), "data_not_allowed"),
+        (cmd("assist_satellite.announce", "assist_satellite.kitchen", message="Hej", media_id="http://x"), "data_not_allowed"),
+        # Wrong target domain for the service.
+        (cmd("assist_satellite.announce", "media_player.living_room", message="Hej"), "entity_not_allowed"),
+    ],
+)
+def test_broadcast_refused(command, code) -> None:
+    with pytest.raises(CommandRejected) as err:
+        validate(BROADCAST_OPTIONS, command)
+    assert err.value.code == code
+
+
+def test_broadcast_needs_the_command_enabled() -> None:
+    opts = {**BROADCAST_OPTIONS, "commands": ["tts.speak"]}
+    with pytest.raises(CommandRejected, match="not_enabled"):
+        validate(opts, cmd("assist_satellite.announce", "assist_satellite.kitchen", message="Hej"))

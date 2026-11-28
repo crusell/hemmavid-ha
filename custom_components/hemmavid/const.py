@@ -87,6 +87,9 @@ COMMAND_MENU: dict[str, tuple[str, tuple[str, ...]]] = {
     "vacuum.start": ("vacuum", ()),
 }
 DISARM = "alarm_control_panel.disarm"
+# Hemmavid's speaker broadcast ("Dinner!", typed text): a voice satellite announces, a media player speaks
+# through a selected TTS engine. Both need a non-empty message. (Voice clips via media_player.play_media: P2-9.)
+BROADCAST_SERVICES = ("assist_satellite.announce", "tts.speak")
 
 # Labels of the command menu in the options flow (option values are service names, so not translation keys).
 COMMAND_LABELS: dict[str, tuple[str, str]] = {
