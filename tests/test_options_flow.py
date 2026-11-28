@@ -87,3 +87,36 @@ async def test_people_cannot_be_selected_while_disconnected(hass: HomeAssistant,
         result["flow_id"], {"entities_person": ["person.alex"]}
     )
     assert result["errors"] == {"entities_person": "not_consented"}
+
+
+async def test_unknown_consent_answer_blocks(hass: HomeAssistant, fake_session) -> None:
+    entry = await _setup(hass, fake_session, {"person.alex": {"status": "maybe"}})
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], {"entities_person": ["person.alex"]}
+    )
+    assert result["errors"] == {"entities_person": "not_consented"}
+
+
+async def test_a_persons_tracker_needs_that_persons_consent(hass: HomeAssistant, fake_session) -> None:
+    entry = await _setup(hass, fake_session, CONSENT)
+    hass.states.async_set(
+        "person.robin", "home", {"friendly_name": "Robin", "device_trackers": ["device_tracker.robin_phone"]}
+    )
+    hass.states.async_set(
+        "person.alex", "home", {"friendly_name": "Alex", "device_trackers": ["device_tracker.alex_phone"]}
+    )
+    hass.states.async_set("device_tracker.robin_phone", "home")
+    hass.states.async_set("device_tracker.alex_phone", "home")
+    hass.states.async_set("device_tracker.dog", "home")
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], {"entities_device_tracker": ["device_tracker.robin_phone", "device_tracker.dog"]}
+    )
+    assert result["errors"] == {"entities_device_tracker": "not_consented"}
+    assert result["description_placeholders"]["names"] == "Robin"
+
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], {"entities_device_tracker": ["device_tracker.alex_phone", "device_tracker.dog"]}
+    )
+    assert result["type"] is FlowResultType.FORM and result["step_id"] == "commands"

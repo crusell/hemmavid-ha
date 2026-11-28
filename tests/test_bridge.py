@@ -193,6 +193,17 @@ async def test_consent_round_trip(hass: HomeAssistant, fake_session) -> None:
     await hass.config_entries.async_unload(entry.entry_id)
 
 
+async def test_malformed_consent_answer_is_no_answer(hass: HomeAssistant, fake_session) -> None:
+    ws = FakeWS()
+    entry = await _setup(hass, fake_session, {}, ws)
+    await ws.wait_for("snapshot")
+    task = hass.async_create_task(entry.runtime_data.async_consent(["person.alex"]))
+    req = await ws.wait_for("consent")
+    ws.push({"type": "consent_result", "id": req["id"], "results": ["allowed"]})
+    assert await task is None
+    await hass.config_entries.async_unload(entry.entry_id)
+
+
 async def test_large_snapshot_goes_in_chunks(hass: HomeAssistant, fake_session) -> None:
     ids = [f"sensor.s_{i}" for i in range(SNAPSHOT_CHUNK + 5)]
     for i, e in enumerate(ids):
