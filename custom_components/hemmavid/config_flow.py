@@ -109,7 +109,7 @@ class HemmavidOptionsFlow(OptionsFlow):
             if consent is None:
                 label += " (Hemmavid är inte ansluten)" if sv else " (Hemmavid is not connected)"
                 blocked[entity_id] = label
-            elif result.get("status") == "not_consented":
+            elif result.get("status") not in ("allowed", "unmapped"):
                 name = str(result.get("name") or label)
                 label += (
                     f" – {name} har inte tillåtit platsdelning i Hemmavid"
@@ -122,6 +122,16 @@ class HemmavidOptionsFlow(OptionsFlow):
             options.append(SelectOptionDict(value=entity_id, label=label))
         return options, selectable, blocked
 
+    def _tracker_owners(self) -> dict[str, str]:
+        """device_tracker entity → the person.* it belongs to (HA's person.device_trackers attribute)."""
+        owners: dict[str, str] = {}
+        for entity_id in self.hass.states.async_entity_ids("person"):
+            state = self.hass.states.get(entity_id)
+            for tracker in (state.attributes.get("device_trackers") or []) if state else []:
+                if isinstance(tracker, str):
+                    owners[tracker] = entity_id
+        return owners
+
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         current = {**DEFAULT_OPTIONS, **self.config_entry.options}
         person_options, selectable, blocked = await self._person_options()
@@ -132,10 +142,21 @@ class HemmavidOptionsFlow(OptionsFlow):
             for domain in MIRROR_DOMAINS:
                 chosen.extend(user_input.get(_field(domain), []))
             not_ok = [e for e in user_input.get(_field("person"), []) if e not in selectable]
+            # A person's own trackers carry the same location: same consent as the person.
+            owners = self._tracker_owners()
+            trackers_not_ok = [
+                e
+                for e in user_input.get(_field("device_tracker"), [])
+                if e in owners and owners[e] not in selectable
+            ]
             if not_ok:
                 errors[_field("person")] = "not_consented"
                 placeholders["names"] = ", ".join(blocked.get(e, e) for e in not_ok)
-            else:
+            if trackers_not_ok:
+                errors[_field("device_tracker")] = "not_consented"
+                names = [blocked.get(owners[e], owners[e]) for e in trackers_not_ok]
+                placeholders["names"] = ", ".join(dict.fromkeys([*filter(None, placeholders["names"].split(", ")), *names]))
+            if not (not_ok or trackers_not_ok):
                 self._entities = sorted(set(chosen))
                 return await self.async_step_commands()
         selected = current[OPT_ENTITIES]

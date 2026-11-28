@@ -189,7 +189,9 @@ class HemmavidBridge:
         elif kind == "consent_result":
             fut = self._consent.pop(str(msg.get("id")), None)
             if fut and not fut.done():
-                fut.set_result(msg.get("results") or {})
+                results = msg.get("results")
+                # Anything but a mapping is "no answer": nothing becomes selectable on a malformed reply.
+                fut.set_result(results if isinstance(results, dict) else None)
         elif kind == "error":
             _LOGGER.debug("Hemmavid error: %s", msg.get("error"))
 

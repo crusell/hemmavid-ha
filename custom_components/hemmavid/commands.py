@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import re
+
 from typing import Any
 
 from homeassistant.core import HomeAssistant
@@ -64,7 +66,8 @@ def validate(options: dict[str, Any], msg: dict[str, Any]) -> tuple[str, str, di
 
 def log_command(hass: HomeAssistant, msg: dict[str, Any], outcome: str) -> None:
     """Every command (run or refused) in HA's logbook, with the Hemmavid member's name."""
-    actor = str(msg.get("actor") or "Hemmavid")[:64]
+    # The member's name comes from the server: keep it to plain name characters so it can't forge log text.
+    actor = " ".join(re.sub(r"[^\w.'-]+", " ", str(msg.get("actor") or "")).split())[:64] or "Hemmavid"
     entity_id = msg.get("entity_id")
     entry: dict[str, Any] = {
         "name": "Hemmavid",

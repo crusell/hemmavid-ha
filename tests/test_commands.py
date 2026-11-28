@@ -115,3 +115,16 @@ def test_broadcast_needs_the_command_enabled() -> None:
     opts = {**BROADCAST_OPTIONS, "commands": ["tts.speak"]}
     with pytest.raises(CommandRejected, match="not_enabled"):
         validate(opts, cmd("assist_satellite.announce", "assist_satellite.kitchen", message="Hej"))
+
+
+def test_logbook_actor_is_plain_text() -> None:
+    from unittest.mock import MagicMock
+
+    from custom_components.hemmavid.commands import log_command
+
+    hass = MagicMock()
+    log_command(hass, {"actor": "Alex\n(evil): lock.unlock", "service": "lock.lock"}, "ok")
+    entry = hass.bus.async_fire.call_args.args[1]
+    assert entry["message"] == "Alex evil lock.unlock: lock.lock (ok)"
+    log_command(hass, {"actor": "::()", "service": "lock.lock"}, "ok")
+    assert hass.bus.async_fire.call_args.args[1]["message"] == "Hemmavid: lock.lock (ok)"
